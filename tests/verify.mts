@@ -30,7 +30,8 @@ async function openDb(slug: string): Promise<Db> {
 }
 
 const dir = new URL("../recipes/", import.meta.url);
-const blocks = (s: string) => [...s.matchAll(/```\w*\n([\s\S]*?)```/g)].map((m) => m[1].replace(/^   /gm, "").trim());
+// Fences labelled as shell or app code are documentation, never run as SQL.
+const blocks = (s: string) => [...s.matchAll(/```(\w*)\n([\s\S]*?)```/g)].filter((m) => !/^(bash|sh|shell|ts|tsx|js|jsx|text)$/.test(m[1])).map((m) => m[2].replace(/^   /gm, "").trim());
 const fixes = readdirSync(dir).filter((f) => f.endsWith(".md")).map((f) => {
   const text = readFileSync(new URL(f, dir), "utf8").replace(/\r\n/g, "\n"); // Windows checkouts are CRLF
   const [check, rest] = text.split("## Check it yourself")[1].split("## The fix");
@@ -178,8 +179,9 @@ export const cases: Record<string, Case> = {
 };
 try { Object.assign(cases, (await import("./cases-more.mts")).default(A, B, NOTES, ok)); } catch (e: any) { if (!/Cannot find module/.test(e.message)) throw e; }
 try { Object.assign(cases, (await import("./cases-gaps.mts")).default(A, B, NOTES, ok)); } catch (e: any) { if (!/Cannot find module/.test(e.message)) throw e; }
+try { Object.assign(cases, (await import("./cases-app.mts")).default(A, B, NOTES, ok)); } catch (e: any) { if (!/Cannot find module/.test(e.message)) throw e; }
 
-const isSql = (code: string) => !/^\s*(\/\/|const |import |await |sb_)/.test(code);
+const isSql = (code?: string) => !!code && !/^\s*(\/\/|const |import |await |sb_)/.test(code);
 let bad = 0;
 for (const f of fixes) {
   if (only && f.slug !== only) continue;
