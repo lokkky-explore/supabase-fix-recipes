@@ -30,6 +30,19 @@ A scanner tells you *what* is open. Each recipe here tells you what it means, ho
 | (No scanner reports it) RLS is on, but logged-in users can see each other’s data | Anyone who signs up can read other customers’ rows, while every scan from outside comes back clean. | [supabase-users-can-see-other-users-data](recipes/supabase-users-can-see-other-users-data.md) |
 | (No scanner reports it) An update rule with no WITH CHECK lets a signed-in user rewrite every column the rule does not name | The owner of a row can keep their own user id and set their role to admin, then read another org’s private rows. | [supabase-policy-missing-with-check](recipes/supabase-policy-missing-with-check.md) |
 
+## App-layer (no scanner reports these)
+
+These gaps live in your app code and your hosting accounts, not in the database settings a scanner can see. They come up on most vibe-coder launch checklists.
+
+| Gap | What it means for you | Recipe |
+|---|---|---|
+| No spend cap or billing alert | A traffic spike, an attack or a runaway loop becomes a bill you only see at the end of the month | [app-no-spend-cap](recipes/app-no-spend-cap.md) |
+| No limit on AI use per user | One user, a bot or a bug in a loop can run up your AI provider bill overnight | [app-no-ai-usage-limit](recipes/app-no-ai-usage-limit.md) |
+| No rate limit on sign-up, login, reset or paid routes | A script can try thousands of passwords, flood inboxes, or hammer the route that costs you money | [app-no-rate-limit](recipes/app-no-rate-limit.md) |
+| Backups never restored, or none at all | The day you need a backup is the day you find out there isn’t one, or nobody knows how to restore it | [app-backups-never-restored](recipes/app-backups-never-restored.md) |
+| Tokens made with Math.random | Someone who sees a few tokens can work out the next invite, reset link or API key | [app-guessable-tokens](recipes/app-guessable-tokens.md) |
+| Secrets compared with === | A plain comparison can leak, through timing, how much of a guessed secret was right | [app-timing-unsafe-secret-compare](recipes/app-timing-unsafe-secret-compare.md) |
+
 ## How to use a recipe
 
 1. Run the **Check it yourself** query in the Supabase SQL editor (or the browser search it describes).
@@ -52,7 +65,7 @@ The test database is not a Supabase project: the `auth` and `storage` schemas ar
 
 ## Scope and limits
 
-These recipes cover what can be seen from outside a running app. They do not test logic inside your app (one logged-in user reading another user's data through your own code, payments, admin screens). A clean scan does not prove an app is safe.
+The Supabase recipes cover what can be seen from outside a running app. The app-layer recipes cover common gaps in app code and hosting accounts. Their SQL (in the guessable-tokens and AI-usage recipes) is tested like the rest, but their app code and dashboard steps are not. Neither set tests your own app's logic: one logged-in user reading another user's data through your code, payments, admin screens. A clean scan does not prove an app is safe.
 
 ## Want it done for you?
 
